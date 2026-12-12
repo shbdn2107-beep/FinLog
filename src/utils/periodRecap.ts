@@ -61,6 +61,7 @@ export interface PeriodAchievementRecap {
   txCount: number;
   avgDailySpend: number;
   topCategories: RecapCategorySlice[];
+  allCategories: RecapCategorySlice[];
   chartPoints: RecapChartPoint[];
   startNetWorth: number;
   endNetWorth: number;
@@ -438,15 +439,15 @@ export function computePeriodRecap(
     const netCashflow = totalIncome - totalExpense;
     const savingsRatePct = totalIncome > 0 ? Math.round(((totalIncome - totalExpense) / totalIncome) * 100) : 0;
 
-    const topCategories: RecapCategorySlice[] = Object.entries(catMap)
+    const allCategories: RecapCategorySlice[] = Object.entries(catMap)
       .sort((a, b) => b[1].amount - a[1].amount)
-      .slice(0, 5)
       .map(([category, info]) => ({
         category,
         amount: info.amount,
         pct: totalExpense > 0 ? Math.round((info.amount / totalExpense) * 100) : 0,
         color: info.color,
       }));
+    const topCategories: RecapCategorySlice[] = allCategories.slice(0, 5);
 
     // Weekly breakdown chart (4 weeks for the month)
     const weeklyIncome = [0, 0, 0, 0];
@@ -521,6 +522,7 @@ export function computePeriodRecap(
       txCount,
       avgDailySpend,
       topCategories,
+      allCategories,
       chartPoints,
       startNetWorth,
       endNetWorth,
@@ -614,15 +616,15 @@ export function computePeriodRecap(
   }
 
   const catSumTotal = Object.values(catTotals).reduce((s, c) => s + c.amount, 0) || totalExpense;
-  const topCategories: RecapCategorySlice[] = Object.entries(catTotals)
+  const allCategories: RecapCategorySlice[] = Object.entries(catTotals)
     .sort((a, b) => b[1].amount - a[1].amount)
-    .slice(0, 5)
     .map(([category, info]) => ({
       category,
       amount: info.amount,
       pct: catSumTotal > 0 ? Math.round((info.amount / catSumTotal) * 100) : 0,
       color: info.color,
     }));
+  const topCategories: RecapCategorySlice[] = allCategories.slice(0, 5);
 
   const chartPoints: RecapChartPoint[] = Array.from({ length: 12 }, (_, mIdx) => ({
     label: MONTH_SHORT_ID[mIdx],
@@ -683,6 +685,7 @@ export function computePeriodRecap(
     txCount: hasData ? txCount : 0,
     avgDailySpend,
     topCategories,
+    allCategories,
     chartPoints,
     startNetWorth,
     endNetWorth,

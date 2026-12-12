@@ -26,11 +26,11 @@ import {
   type RecapPeriodKind,
 } from '../utils/periodRecap';
 import {
-  generatePeriodRecapPng,
-  sharePngFile,
-  type GeneratedPngResult,
-} from '../utils/sharePng';
-import { PngShareModal } from './PngShareModal';
+  generatePeriodRecapPdf,
+  sharePdfFile,
+  type GeneratedPdfResult,
+} from '../utils/recapPdf';
+import { PdfShareModal } from './PdfShareModal';
 
 interface RecapNotificationBannerProps {
   notifications: RecapNotificationItem[];
@@ -51,8 +51,8 @@ export const RecapNotificationBanner: React.FC<RecapNotificationBannerProps> = (
 }) => {
   const { lang, tx } = useLanguage();
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [pngResult, setPngResult] = useState<GeneratedPngResult | null>(null);
-  const [busyPng, setBusyPng] = useState(false);
+  const [pdfResult, setPdfResult] = useState<GeneratedPdfResult | null>(null);
+  const [busyPdf, setBusyPdf] = useState(false);
 
   const safeIndex = Math.min(selectedIndex, Math.max(0, notifications.length - 1));
   const activeNotif = notifications[safeIndex];
@@ -75,13 +75,13 @@ export const RecapNotificationBanner: React.FC<RecapNotificationBannerProps> = (
       ? tx('Kilas Pencapaian Tutup Tahun', 'Year-End Achievement Summary')
       : tx('Pergantian Bulan Terdeteksi', 'New Month Rollover Detected');
 
-  const handleQuickPng = async () => {
+  const handleQuickPdf = async () => {
     try {
-      setBusyPng(true);
-      const res = await generatePeriodRecapPng(recap, workspaceName, lang);
-      setPngResult(res);
+      setBusyPdf(true);
+      const res = await generatePeriodRecapPdf(recap, state, workspaceName, lang, hideAmounts);
+      setPdfResult(res);
     } finally {
-      setBusyPng(false);
+      setBusyPdf(false);
     }
   };
 
@@ -191,19 +191,19 @@ export const RecapNotificationBanner: React.FC<RecapNotificationBannerProps> = (
                   ? recap.achievements[0].detailEn
                   : recap.achievements[0].detailId
                 : tx(
-                    'Lihat infografis ringkasan & bagikan sebagai PNG.',
-                    'Inspect your visual infographic & share as PNG.'
+                    'Lihat infografis ringkasan & simpan sebagai PDF lengkap.',
+                    'Inspect your visual infographic & save as a complete PDF.'
                   )}
             </p>
             <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
               <button
                 type="button"
-                disabled={busyPng}
-                onClick={handleQuickPng}
+                disabled={busyPdf}
+                onClick={handleQuickPdf}
                 className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
-                {busyPng ? '...' : tx('Simpan PNG', 'Save PNG')}
+                {busyPdf ? '...' : tx('Simpan PDF', 'Save PDF')}
               </button>
               <button
                 type="button"
@@ -220,7 +220,7 @@ export const RecapNotificationBanner: React.FC<RecapNotificationBannerProps> = (
         </div>
       </div>
 
-      <PngShareModal pngResult={pngResult} onClose={() => setPngResult(null)} />
+      <PdfShareModal pdfResult={pdfResult} onClose={() => setPdfResult(null)} />
     </>
   );
 };
@@ -247,8 +247,8 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
   const { lang, tx } = useLanguage();
   const [kind, setKind] = useState<RecapPeriodKind>(initialKind);
   const [periodKey, setPeriodKey] = useState<string>(initialPeriodKey);
-  const [pngResult, setPngResult] = useState<GeneratedPngResult | null>(null);
-  const [busyPng, setBusyPng] = useState(false);
+  const [pdfResult, setPdfResult] = useState<GeneratedPdfResult | null>(null);
+  const [busyPdf, setBusyPdf] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
   // Sync when modal opens with new target
@@ -284,31 +284,31 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
     if (list[0]) setPeriodKey(list[0]);
   };
 
-  const handlePreviewPng = async () => {
+  const handlePreviewPdf = async () => {
     try {
-      setBusyPng(true);
-      const res = await generatePeriodRecapPng(recap, workspaceName, lang);
-      setPngResult(res);
+      setBusyPdf(true);
+      const res = await generatePeriodRecapPdf(recap, state, workspaceName, lang, hideAmounts);
+      setPdfResult(res);
     } finally {
-      setBusyPng(false);
+      setBusyPdf(false);
     }
   };
 
   const handleDirectShare = async () => {
     try {
-      setBusyPng(true);
-      const res = await generatePeriodRecapPng(recap, workspaceName, lang);
-      const status = await sharePngFile(res.blob, res.filename, res.title, res.title);
+      setBusyPdf(true);
+      const res = await generatePeriodRecapPdf(recap, state, workspaceName, lang, hideAmounts);
+      const status = await sharePdfFile(res.blob, res.filename, res.title, res.title);
       setShareFeedback(
         status === 'shared'
-          ? tx('Infografis berhasil dibagikan!', 'Infographic shared!')
-          : tx('Infografis PNG diunduh ke perangkat.', 'Infographic PNG saved to device.')
+          ? tx('Laporan PDF berhasil dibagikan!', 'PDF report shared!')
+          : tx('Laporan PDF lengkap diunduh ke perangkat.', 'Complete PDF report saved to device.')
       );
       setTimeout(() => setShareFeedback(null), 3000);
     } catch {
       // cancelled share
     } finally {
-      setBusyPng(false);
+      setBusyPdf(false);
     }
   };
 
@@ -640,7 +640,7 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
                 </span>
               </div>
 
-              {recap.topCategories.length > 0 ? (
+              {recap.allCategories.length > 0 ? (
                 <div className="flex flex-col sm:flex-row items-center gap-4">
                   <div className="relative shrink-0">
                     <svg width={ringSize} height={ringSize} className="-rotate-90">
@@ -653,7 +653,7 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
                         strokeWidth={strokeW}
                         className="text-zinc-100 dark:text-zinc-800"
                       />
-                      {recap.topCategories.map((cat) => {
+                      {recap.allCategories.map((cat) => {
                         const segLen = (cat.pct / 100) * circumference;
                         const el = (
                           <circle
@@ -683,7 +683,7 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
                   </div>
 
                   <div className="flex-1 w-full space-y-2.5">
-                    {recap.topCategories.map((cat) => (
+                    {recap.allCategories.map((cat) => (
                       <div key={cat.category} className="space-y-1">
                         <div className="flex items-center justify-between text-xs gap-2">
                           <span className="flex items-center gap-2 font-bold text-zinc-800 dark:text-zinc-200 truncate">
@@ -818,27 +818,27 @@ export const PeriodRecapModal: React.FC<PeriodRecapModalProps> = ({
           <div className="px-4 sm:px-6 py-3.5 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 gap-2.5 shrink-0">
             <button
               type="button"
-              disabled={busyPng}
-              onClick={handlePreviewPng}
+              disabled={busyPdf}
+              onClick={handlePreviewPdf}
               className="py-3 px-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Download className="w-4 h-4 shrink-0" />
-              {busyPng ? tx('Menyiapkan...', 'Rendering...') : tx('Simpan / Preview PNG', 'Save / Preview PNG')}
+              {busyPdf ? tx('Menyiapkan PDF...', 'Generating PDF...') : tx('Simpan / Preview PDF', 'Save / Preview PDF')}
             </button>
             <button
               type="button"
-              disabled={busyPng}
+              disabled={busyPdf}
               onClick={handleDirectShare}
               className="py-3 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Share2 className="w-4 h-4 shrink-0" />
-              {tx('Bagikan Infografis', 'Share Infographic')}
+              {tx('Bagikan PDF', 'Share PDF')}
             </button>
           </div>
         </div>
       </div>
 
-      <PngShareModal pngResult={pngResult} onClose={() => setPngResult(null)} />
+      <PdfShareModal pdfResult={pdfResult} onClose={() => setPdfResult(null)} />
     </>
   );
 };

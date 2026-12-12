@@ -922,6 +922,12 @@ export const QuickAddModals: React.FC<QuickAddModalsProps> = ({
             incomeCategories,
           }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error(
+            'Fitur Catat via Chat AI memerlukan backend server dan tidak aktif pada hosting statis (GitHub Pages). Gunakan tab input manual.'
+          );
+        }
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal memproses catatan.');
 
@@ -1089,6 +1095,12 @@ export const QuickAddModals: React.FC<QuickAddModalsProps> = ({
               categories: expenseCategories,
             }),
           });
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('application/json')) {
+            throw new Error(
+              'Fitur Scan Struk AI memerlukan backend server dan tidak aktif pada hosting statis (GitHub Pages). Gunakan input manual.'
+            );
+          }
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Gagal memindai struk.');
 

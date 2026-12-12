@@ -1,0 +1,6 @@
+{
+  "name": "KasKu",
+  "description": "Aplikasi pelacak keuangan pribadi: Ringkasan, Anggaran, Pengeluaran, Tagihan, Dompet Kartu, Aset, Portofolio, Target Dana, dan Insight interaktif.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna dan preferensi utama KasKu.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "mainCurrency": { "type": "string", "enum": ["IDR", "USD", "SGD", "JPY"] },
+        "startPage": { "type": "string", "enum": ["overview", "wallet", "spending", "bills", "assets", "goals"] },
+        "totalBudget": { "type": "number" },
+        "repeatBudgetMonthly": { "type": "boolean" },
+        "demoMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "mainCurrency", "startPage", "totalBudget", "repeatBudgetMonthly", "demoMode", "createdAt", "updatedAt"]
+    },
+    "CardAccount": {
+      "title": "CardAccount",
+      "description": "Akun kartu kredit, kartu debit, atau dompet tunai/lainnya.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "bank": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["credit", "debit", "other"] },
+        "balance": { "type": "number" },
+        "limitAmount": { "type": "number" },
+        "startOfMonthBalance": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "themeVariant": { "type": "string", "maxLength": 40 },
+        "interestRate": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "monthlyFee": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "bank", "type", "balance", "limitAmount", "currency", "themeVariant", "createdAt", "updatedAt"]
+    },
+    "TransactionItem": {
+      "title": "TransactionItem",
+      "description": "Catatan transaksi pengeluaran, pemasukan, atau transfer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["expense", "income", "transfer"] },
+        "amount": { "type": "number" },
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "subcategory": { "type": "string", "maxLength": 60 },
+        "cardId": { "type": "string", "maxLength": 128 },
+        "cardName": { "type": "string", "maxLength": 100 },
+        "dateISO": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["billed", "unbilled"] },
+        "source": { "type": "string", "enum": ["MANUAL", "CHAT", "RECEIPT", "SCREENSHOT", "BILL"] },
+        "cashback": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "adminFee": { "type": "number" },
+        "reimbursed": { "type": "boolean" },
+        "excludeFromSpending": { "type": "boolean" },
+        "repeat": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "amount", "title", "category", "cardName", "dateISO", "status", "source", "createdAt", "updatedAt"]
+    },
+    "BillItem": {
+      "title": "BillItem",
+      "description": "Tagihan rutin bulanan atau tahunan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "dueDay": { "type": "integer" },
+        "dueMonth": { "type": "integer" },
+        "frequency": { "type": "string", "enum": ["monthly", "yearly"] },
+        "isPaid": { "type": "boolean" },
+        "autoDebit": { "type": "boolean" },
+        "platform": { "type": "string", "maxLength": 60 },
+        "cardName": { "type": "string", "maxLength": 100 },
+        "colorTheme": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "amount", "dueDay", "frequency", "isPaid", "autoDebit", "platform", "cardName", "colorTheme", "createdAt", "updatedAt"]
+    },
+    "BudgetCategoryItem": {
+      "title": "BudgetCategoryItem",
+      "description": "Anggaran per kategori pengeluaran bulanan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 60 },
+        "monthlyLimit": { "type": "number" },
+        "rollOver": { "type": "boolean" },
+        "carryOverspending": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "monthlyLimit", "rollOver", "carryOverspending", "createdAt", "updatedAt"]
+    },
+    "GoalItem": {
+      "title": "GoalItem",
+      "description": "Target tabungan dan dana masa depan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "savedAmount": { "type": "number" },
+        "targetAmount": { "type": "number" },
+        "monthlyPlan": { "type": "number" },
+        "targetDateLabel": { "type": "string", "maxLength": 40 },
+        "colorTheme": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "savedAmount", "targetAmount", "monthlyPlan", "targetDateLabel", "colorTheme", "createdAt", "updatedAt"]
+    },
+    "AssetItem": {
+      "title": "AssetItem",
+      "description": "Aset kekayaan, mata uang asing, dan kepemilikan portofolio.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "group": { "type": "string", "enum": ["currency", "property", "vehicle", "portfolio"] },
+        "currencyCode": { "type": "string", "maxLength": 10 },
+        "nativeAmount": { "type": "number" },
+        "valueIdr": { "type": "number" },
+        "investedIdr": { "type": "number" },
+        "holdingsCount": { "type": "integer" },
+        "colorTheme": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "group", "currencyCode", "nativeAmount", "valueIdr", "colorTheme", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Profil utama pengguna KasKu (terisolasi per pemilik)."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "CardAccount" },
+      "description": "Daftar kartu kredit, debit, dan dompet milik pengguna."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "TransactionItem" },
+      "description": "Riwayat transaksi keuangan milik pengguna."
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "BillItem" },
+      "description": "Daftar tagihan rutin milik pengguna."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "BudgetCategoryItem" },
+      "description": "Alokasi anggaran bulanan per kategori."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "GoalItem" },
+      "description": "Target tabungan dan dana impian pengguna."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "AssetItem" },
+      "description": "Aset, mata uang, dan portofolio investasi pengguna."
+    }
+  }
+}
